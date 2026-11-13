@@ -41,16 +41,6 @@ run "github_instance_test" {
   }
 
   assert {
-    condition     = length(aws_lb.nlb) == 2
-    error_message = "Expected 2 network load balancers"
-  }
-
-  assert {
-    condition     = length(aws_lb_listener.nlb_listener) == (2 * length(var.port_to_name_map))
-    error_message = "Expected listeners to equal 2 NLBs multiplied by configured ports."
-  }
-
-  assert {
     condition     = length(aws_lb_target_group.tg) == (2 * length(var.port_to_name_map))
     error_message = "Expected target groups to equal 2 NLBs multiplied by configured ports."
   }
@@ -58,11 +48,6 @@ run "github_instance_test" {
   assert {
     condition     = length(aws_lb_target_group_attachment.tg_attachment) == (2 * length(var.port_to_name_map))
     error_message = "Expected target group attachments to equal 2 instances multiplied by configured ports."
-  }
-
-  assert {
-    condition     = alltrue([for _, lb in aws_lb.nlb : lb.internal])
-    error_message = "Expected all NLBs to be internal when use_private_subnets is true."
   }
 
   assert {
@@ -105,16 +90,6 @@ run "public_subnet_and_eip_test" {
     public_ip               = true
     public_eip              = true
     slack_webhook_url       = "https://example.com/slack-webhook"
-  }
-
-  assert {
-    condition     = alltrue([for _, lb in aws_lb.nlb : lb.internal == false])
-    error_message = "Expected NLBs to be internet-facing when use_private_subnets is false."
-  }
-
-  assert {
-    condition     = alltrue([for _, lb in aws_lb.nlb : length(lb.subnets) == 2 && contains(lb.subnets, "subnet-33333333") && contains(lb.subnets, "subnet-44444444")])
-    error_message = "Expected NLBs to be placed in provided public subnets."
   }
 
   assert {

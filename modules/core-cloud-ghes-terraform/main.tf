@@ -174,25 +174,26 @@ resource "aws_vpc_security_group_egress_rule" "nlb_sg_outbound" {
   cidr_ipv4         = "0.0.0.0/0"
 }
 
-resource "aws_lb" "nlb" {
-  for_each           = aws_security_group.nlb_sg
-  name               = "github-enterprise-nlb-${each.key}"
-  internal           = var.use_private_subnets
-  load_balancer_type = "network"
-  subnets            = var.use_private_subnets ? var.private_subnet_ids : var.public_subnet_ids
-  security_groups    = [each.value.id]
+# The legacy GHES NLBs and their listeners are being taken over. We stop
+# managing them without destroying them: the removed blocks drop them from
+# state (destroy = false), and the resource blocks are deleted.
+removed {
+  from = aws_lb.nlb
+  lifecycle {
+    destroy = false
+  }
+}
 
-  tags = merge(
-    {
-      Name = "github-enterprise-nlb-${each.key}"
-    },
-    var.common_tags
-  )
+removed {
+  from = aws_lb_listener.nlb_listener
+  lifecycle {
+    destroy = false
+  }
 }
 
 resource "aws_lb_target_group" "tg" {
   for_each = {
-    for pair in setproduct(keys(aws_lb.nlb), keys(var.port_to_name_map)) :
+    for pair in setproduct(keys(aws_security_group.nlb_sg), keys(var.port_to_name_map)) :
     "${pair[0]}-${pair[1]}" => {
       nlb_key = pair[0]
       port    = pair[1]
@@ -217,28 +218,9 @@ resource "aws_lb_target_group" "tg" {
   )
 }
 
-resource "aws_lb_listener" "nlb_listener" {
-  for_each = {
-    for pair in setproduct(keys(aws_lb.nlb), keys(var.port_to_name_map)) :
-    "${pair[0]}-${pair[1]}" => {
-      nlb_key = pair[0]
-      port    = pair[1]
-    }
-  }
-
-  load_balancer_arn = aws_lb.nlb[each.value.nlb_key].arn
-  protocol          = "TCP"
-  port              = tonumber(each.value.port)
-
-  default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.tg["${each.value.nlb_key}-${each.value.port}"].arn
-  }
-}
-
 resource "aws_lb_target_group_attachment" "tg_attachment" {
   for_each = {
-    for pair in setproduct(keys(aws_lb.nlb), keys(var.port_to_name_map)) :
+    for pair in setproduct(keys(aws_security_group.nlb_sg), keys(var.port_to_name_map)) :
     "${pair[0]}-${pair[1]}" => {
       nlb_key = pair[0]
       port    = pair[1]
@@ -520,6 +502,19 @@ resource "aws_eip" "github_eip" {
 }
 
 # Route53 records
+
+# Hardcoded legacy NLB DNS names and zone ID. The NLBs are no longer managed
+# by Terraform (see the removed blocks above), so these records can no longer
+# read aws_lb.nlb. Pinned to the current test NLBs until the NLBs retire in
+# Step 7. The zone ID is the fixed AWS NLB canonical hosted zone for eu-west-2.
+locals {
+  legacy_nlb_dns_names = {
+    "1" = "github-enterprise-nlb-1-b11684032320ed93.elb.eu-west-2.amazonaws.com"
+    "2" = "github-enterprise-nlb-2-652ea3f44cb74845.elb.eu-west-2.amazonaws.com"
+  }
+  legacy_nlb_zone_id = "ZD4D7Y8KGAS4G"
+}
+
 data "aws_route53_zone" "selected" {
   for_each = length(var.route53_zone_name) > 0 ? { "selected" = var.route53_zone_name } : {}
 
@@ -528,7 +523,7 @@ data "aws_route53_zone" "selected" {
 }
 
 resource "aws_route53_record" "github_a_record" {
-  for_each = length(var.route53_zone_name) > 0 && length(var.route53_record_name) > 0 ? aws_lb.nlb : {}
+  for_each = length(var.route53_zone_name) > 0 && length(var.route53_record_name) > 0 ? local.legacy_nlb_dns_names : {}
 
   zone_id = data.aws_route53_zone.selected["selected"].zone_id
   name    = var.route53_record_name
@@ -541,8 +536,8 @@ resource "aws_route53_record" "github_a_record" {
   set_identifier = "server-${each.key}"
 
   alias {
-    name                   = each.value.dns_name
-    zone_id                = each.value.zone_id
+    name                   = each.value
+    zone_id                = local.legacy_nlb_zone_id
     evaluate_target_health = false
   }
 
@@ -552,7 +547,7 @@ resource "aws_route53_record" "github_a_record" {
 }
 
 resource "aws_route53_record" "github_wildcard_record" {
-  for_each = length(var.route53_zone_name) > 0 && length(var.route53_record_name) > 0 ? aws_lb.nlb : {}
+  for_each = length(var.route53_zone_name) > 0 && length(var.route53_record_name) > 0 ? local.legacy_nlb_dns_names : {}
 
   zone_id = data.aws_route53_zone.selected["selected"].zone_id
   name    = "*.${var.route53_record_name}"
@@ -565,8 +560,8 @@ resource "aws_route53_record" "github_wildcard_record" {
   set_identifier = "wildcard-${each.key}"
 
   alias {
-    name                   = each.value.dns_name
-    zone_id                = each.value.zone_id
+    name                   = each.value
+    zone_id                = local.legacy_nlb_zone_id
     evaluate_target_health = false
   }
 

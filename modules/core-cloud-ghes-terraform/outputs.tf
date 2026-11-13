@@ -11,11 +11,6 @@ output "github_instance_ids" {
   value       = { for k, v in aws_instance.github_instance : k => v.id }
 }
 
-output "nlb_arns" {
-  description = "ARNs of the Network Load Balancers"
-  value       = { for k, v in aws_lb.nlb : k => v.arn }
-}
-
 output "route53_zone_id" {
   value = length(var.route53_zone_name) > 0 ? data.aws_route53_zone.selected["selected"].zone_id : "Zone not managed by Terraform"
 }

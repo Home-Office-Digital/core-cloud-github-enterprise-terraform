@@ -38,7 +38,6 @@ run "tagging_test" {
   assert {
     condition = (
       alltrue([for _, instance in aws_instance.github_instance : lookup(instance.tags, "cost-centre", "") == "CC1000"]) &&
-      alltrue([for _, nlb in aws_lb.nlb : lookup(nlb.tags, "cost-centre", "") == "CC1000"]) &&
       alltrue([for _, tg in aws_lb_target_group.tg : lookup(tg.tags, "cost-centre", "") == "CC1000"]) &&
       alltrue([for _, sg in aws_security_group.github_sg : lookup(sg.tags, "cost-centre", "") == "CC1000"]) &&
       alltrue([for _, sg in aws_security_group.nlb_sg : lookup(sg.tags, "cost-centre", "") == "CC1000"])
@@ -49,7 +48,6 @@ run "tagging_test" {
   assert {
     condition = (
       alltrue([for _, instance in aws_instance.github_instance : lookup(instance.tags, "account-code", "") == "AC1000"]) &&
-      alltrue([for _, nlb in aws_lb.nlb : lookup(nlb.tags, "account-code", "") == "AC1000"]) &&
       alltrue([for _, tg in aws_lb_target_group.tg : lookup(tg.tags, "account-code", "") == "AC1000"]) &&
       alltrue([for _, sg in aws_security_group.github_sg : lookup(sg.tags, "account-code", "") == "AC1000"]) &&
       alltrue([for _, sg in aws_security_group.nlb_sg : lookup(sg.tags, "account-code", "") == "AC1000"])
@@ -60,7 +58,6 @@ run "tagging_test" {
   assert {
     condition = (
       alltrue([for _, instance in aws_instance.github_instance : lookup(instance.tags, "portfolio-id", "") == "PF1000"]) &&
-      alltrue([for _, nlb in aws_lb.nlb : lookup(nlb.tags, "portfolio-id", "") == "PF1000"]) &&
       alltrue([for _, tg in aws_lb_target_group.tg : lookup(tg.tags, "portfolio-id", "") == "PF1000"]) &&
       alltrue([for _, sg in aws_security_group.github_sg : lookup(sg.tags, "portfolio-id", "") == "PF1000"]) &&
       alltrue([for _, sg in aws_security_group.nlb_sg : lookup(sg.tags, "portfolio-id", "") == "PF1000"])
@@ -71,7 +68,6 @@ run "tagging_test" {
   assert {
     condition = (
       alltrue([for _, instance in aws_instance.github_instance : lookup(instance.tags, "project-id", "") == "PR1000"]) &&
-      alltrue([for _, nlb in aws_lb.nlb : lookup(nlb.tags, "project-id", "") == "PR1000"]) &&
       alltrue([for _, tg in aws_lb_target_group.tg : lookup(tg.tags, "project-id", "") == "PR1000"]) &&
       alltrue([for _, sg in aws_security_group.github_sg : lookup(sg.tags, "project-id", "") == "PR1000"]) &&
       alltrue([for _, sg in aws_security_group.nlb_sg : lookup(sg.tags, "project-id", "") == "PR1000"])
@@ -82,7 +78,6 @@ run "tagging_test" {
   assert {
     condition = (
       alltrue([for _, instance in aws_instance.github_instance : lookup(instance.tags, "service-id", "") == "SV1000"]) &&
-      alltrue([for _, nlb in aws_lb.nlb : lookup(nlb.tags, "service-id", "") == "SV1000"]) &&
       alltrue([for _, tg in aws_lb_target_group.tg : lookup(tg.tags, "service-id", "") == "SV1000"]) &&
       alltrue([for _, sg in aws_security_group.github_sg : lookup(sg.tags, "service-id", "") == "SV1000"]) &&
       alltrue([for _, sg in aws_security_group.nlb_sg : lookup(sg.tags, "service-id", "") == "SV1000"])
@@ -93,7 +88,6 @@ run "tagging_test" {
   assert {
     condition = (
       alltrue([for _, instance in aws_instance.github_instance : lookup(instance.tags, "environment-type", "") == "test"]) &&
-      alltrue([for _, nlb in aws_lb.nlb : lookup(nlb.tags, "environment-type", "") == "test"]) &&
       alltrue([for _, tg in aws_lb_target_group.tg : lookup(tg.tags, "environment-type", "") == "test"]) &&
       alltrue([for _, sg in aws_security_group.github_sg : lookup(sg.tags, "environment-type", "") == "test"]) &&
       alltrue([for _, sg in aws_security_group.nlb_sg : lookup(sg.tags, "environment-type", "") == "test"])
@@ -104,7 +98,6 @@ run "tagging_test" {
   assert {
     condition = (
       alltrue([for _, instance in aws_instance.github_instance : lookup(instance.tags, "owner-business", "") == "test"]) &&
-      alltrue([for _, nlb in aws_lb.nlb : lookup(nlb.tags, "owner-business", "") == "test"]) &&
       alltrue([for _, tg in aws_lb_target_group.tg : lookup(tg.tags, "owner-business", "") == "test"]) &&
       alltrue([for _, sg in aws_security_group.github_sg : lookup(sg.tags, "owner-business", "") == "test"]) &&
       alltrue([for _, sg in aws_security_group.nlb_sg : lookup(sg.tags, "owner-business", "") == "test"])
@@ -115,7 +108,6 @@ run "tagging_test" {
   assert {
     condition = (
       alltrue([for _, instance in aws_instance.github_instance : lookup(instance.tags, "budget-holder", "") == "testteam"]) &&
-      alltrue([for _, nlb in aws_lb.nlb : lookup(nlb.tags, "budget-holder", "") == "testteam"]) &&
       alltrue([for _, tg in aws_lb_target_group.tg : lookup(tg.tags, "budget-holder", "") == "testteam"]) &&
       alltrue([for _, sg in aws_security_group.github_sg : lookup(sg.tags, "budget-holder", "") == "testteam"]) &&
       alltrue([for _, sg in aws_security_group.nlb_sg : lookup(sg.tags, "budget-holder", "") == "testteam"])
@@ -126,7 +118,6 @@ run "tagging_test" {
   assert {
     condition = (
       alltrue([for _, instance in aws_instance.github_instance : lookup(instance.tags, "source-repo", "") == "Home-Office-Digital/core-cloud-github-enterprise-terraform"]) &&
-      alltrue([for _, nlb in aws_lb.nlb : lookup(nlb.tags, "source-repo", "") == "Home-Office-Digital/core-cloud-github-enterprise-terraform"]) &&
       alltrue([for _, tg in aws_lb_target_group.tg : lookup(tg.tags, "source-repo", "") == "Home-Office-Digital/core-cloud-github-enterprise-terraform"]) &&
       alltrue([for _, sg in aws_security_group.github_sg : lookup(sg.tags, "source-repo", "") == "Home-Office-Digital/core-cloud-github-enterprise-terraform"]) &&
       alltrue([for _, sg in aws_security_group.nlb_sg : lookup(sg.tags, "source-repo", "") == "Home-Office-Digital/core-cloud-github-enterprise-terraform"])
