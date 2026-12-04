@@ -15,7 +15,7 @@ module "github_enterprise" {
   public_subnet_ids       = ["subnet-id", "subnet-id"]
   private_subnet_ids      = ["subnet-id", "subnet-id"]
   ami_id                  = "ami-id"
-  instance_type           = "r5.xlarge"
+  instance_type           = "r5.4xlarge"
   key_name                = "my-ssh-key"
   ghe_hostname            = "ghes.ho.com"
   slack_webhook_url       = "https://hooks.slack.com/services/xxx/yyy/zzz"
@@ -53,6 +53,8 @@ module "github_enterprise" {
 }
 ```
 
+The default instance type is `r5.4xlarge` (16 vCPUs, 128 GiB RAM), one size above `r5.2xlarge` (8 vCPUs, 64 GiB RAM). Explicit `instance_type` overrides remain unchanged. Review the consuming environment's Terraform plan and schedule a maintenance window for the stop/start required to resize existing instances.
+
 ## Inputs
 
 | Name | Description | Type | Default | Required |
@@ -69,7 +71,7 @@ module "github_enterprise" {
 | <a name="input_entra_zone_name"></a> [entra\_zone\_name](#input\_entra_zone_name) | Public hosted zone hosting the Entra SCIM weighted record. Empty = skip | `string` | `""` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name (e.g., dev, prod) | `string` | n/a | yes |
 | <a name="input_ghe_hostname"></a> [ghe\_hostname](#input\_ghe_hostname) | GitHub Enterprise hostname, used by the certificate renewal script | `string` | n/a | yes |
-| <a name="input_instance_type"></a> [instance\_type](#input_instance_type) | EC2 instance type for GitHub Enterprise Server | `string` | `"r5.2xlarge"` | no |
+| <a name="input_instance_type"></a> [instance\_type](#input_instance_type) | EC2 instance type for GitHub Enterprise Server | `string` | `"r5.4xlarge"` | no |
 | <a name="input_key_name"></a> [key_name](#input_key_name) | SSH key name for the instances | `string` | n/a | yes |
 | <a name="input_port_to_name_map"></a> [port\_to\_name_map](#input\_port_to_name_map) | Map of ports to target group name suffixes, used to build NLB listeners/target groups | `map(string)` | see `variables.tf` | no |
 | <a name="input_primary_weight"></a> [primary\_weight](#input_primary_weight) | Weight for the primary Route53 record | `number` | `100` | no |

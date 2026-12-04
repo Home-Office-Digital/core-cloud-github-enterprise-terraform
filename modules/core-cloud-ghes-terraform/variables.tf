@@ -36,7 +36,7 @@ variable "ami_id" {
 variable "instance_type" {
   description = "EC2 instance type for GitHub Enterprise instances"
   type        = string
-  default     = "r5.2xlarge"
+  default     = "r5.4xlarge"
 }
 
 variable "port_to_name_map" {
